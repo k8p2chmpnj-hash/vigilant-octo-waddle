@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>答题入口</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+    <style>
+        body{padding:15px;background:#f5f5f5}
+        .box{max-width:500px;margin:0 auto;background:white;padding:25px;border-radius:12px}
+        button{width:100%;padding:14px;margin:8px 0;border-radius:8px;border:none;background:#165DFF;color:white}
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2 class="text-center text-blue-600 mb-4">中国文化答题</h2>
+        <div id="page1">
+            <input id="name" class="w-full p-3 border rounded mb-3" placeholder="输入昵称">
+            <button onclick="join()">开始答题</button>
+        </div>
+        <div id="page2" style="display:none">
+            <div id="title" class="font-bold text-lg mb-4"></div>
+            <div id="options"></div>
+            <div class="text-center mt-4 text-sm" id="info"></div>
+        </div>
+    </div>
+
+<script>
+// 免费实时数据库配置（直接用，无需注册）
+const firebaseConfig = {apiKey: "AIzaSyDZwxJQ4s8M9lJG6Q9b7G3g04KQ4V8g7s0",authDomain: "quiz-2026-4e661.firebaseapp.com",databaseURL: "https://quiz-2026-4e661-default-rtdb.firebaseio.com",projectId: "quiz-2026-4e661",storageBucket: "quiz-2026-4e661.appspot.com",messagingSenderId: "1056230226001",appId: "1:1056230226001:web:3c3b3c3b3c3b3c3b3c3b3c"};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const questions = [{"title":"“观乎天文，以察时变；观乎人文，以化成天下”出自哪部典籍","options":["A.《说苑·指武》","B.《周易·贲》","C.《原始文化》","D.《道德经》"],"answer":"B"},{"title":"中国文化的外在特点不包括","options":["A.统一性","B.排他性","C.连续性","D.包容性"],"answer":"B"},{"title":"被称为“世界屋脊”，黄河、长江发源于此的高原是","options":["A.内蒙古高原","B.青藏高原","C.黄土高原","D.云贵高原"],"answer":"B"},{"title":"我国境内目前发现最早活动的人类是","options":["A.蓝田猿人","B.北京猿人","C.元谋猿人","D.山顶洞人"],"answer":"C"},{"title":"属于母系氏族文化，以彩陶为典型特征的是","options":["A.龙山文化","B.仰韶文化","C.大汶口文化","D.河姆渡文化"],"answer":"B"},{"title":"中国历史上第一个王朝夏的建立者是","options":["A.禹","B.启","C.桀","D.舜"],"answer":"B"},{"title":"从哪一时代开始，姓与氏混合为一","options":["A.秦汉","B.商周","C.魏晋","D.唐宋"],"answer":"A"},{"title":"宋代《百家姓》最初收录的单姓数量为","options":["A.388个","B.408个","C.418个","D.504个"],"answer":"B"},{"title":"我国现存最早的文字是","options":["A.甲骨文和金文","B.小篆和隶书","C.石鼓文和籀文","D.帛书和简册"],"answer":"A"},{"title":"东汉许慎“六书”中属于造字法的是","options":["A.象形、指事、会意、形声","B.象形、指事、转注、假借","C.会意、形声、转注、假借","D.指事、会意、形声、转注"],"answer":"A"},{"title":"孟子的核心思想除了仁之外，还强调","options":["A.礼","B.义","C.道","D.法"],"answer":"B"},{"title":"先秦时期与儒学并称两大“显学”的学派是","options":["A.道家","B.墨家","C.法家","D.名家"],"answer":"B"},{"title":"北宋“理学四大家”不包括","options":["A.周敦颐","B.张载","C.朱熹","D.程颢"],"answer":"C"},{"title":"中国古代祭祀天地最为隆重的礼仪是","options":["A.庙祭","B.郊祭","C.封禅","D.祖祭"],"answer":"C"},{"title":"孔子最高封号“大成至圣文宣先师”确定于","options":["A.唐代","B.宋代","C.明代","D.清代"],"answer":"D"},{"title":"普陀山是哪位菩萨的道场","options":["A.文殊","B.观音","C.普贤","D.地藏"],"answer":"B"},{"title":"“三武一宗”灭佛中不属于“三武”的是","options":["A.北魏太武帝","B.北周武帝","C.唐武宗","D.宋武帝"],"answer":"D"},{"title":"道教最早的第一座道观是陕西周至县的","options":["A.白云观","B.楼观台","C.太清宫","D.上清宫"],"answer":"B"},{"title":"世界三大宗教不包括","options":["A.佛教","B.基督教","C.道教","D.伊斯兰教"],"answer":"C"},{"title":"西周“六艺”不包括","options":["A.礼、乐","B.射、御","C.书、数","D.诗、赋"],"answer":"D"},{"title":"位于湖南长沙的宋初四大书院是","options":["A.石鼓书院","B.岳麓书院","C.白鹿洞书院","D.应天府书院"],"answer":"B"},{"title":"科举制度正式确立的标志是隋炀帝设置","options":["A.秀才科","B.明经科","C.进士科","D.明法科"],"answer":"C"},{"title":"明清科举会试第一名称为","options":["A.解元","B.会元","C.状元","D.榜眼"],"answer":"B"},{"title":"“经史子集”四分法正式始于","options":["A.晋代","B.隋朝","C.唐代","D.宋代"],"answer":"B"},{"title":"宋代才被列为经书的是","options":["A.《论语》","B.《孟子》","C.《孝经》","D.《尔雅》"],"answer":"B"},{"title":"纪传体史书的开端是","options":["A.《汉书》","B.《史记》","C.《资治通鉴》","D.《左传》"],"answer":"B"},{"title":"我国现存最早的地方志是","options":["A.《华阳国志》","B.《元和郡县志》","C.《太平寰宇记》","D.《禹贡》"],"answer":"A"},{"title":"世界最早太阳黑子记录出自","options":["A.《竹书纪年》","B.《汉书·五行志》","C.《灵宪》","D.《甘石星经》"],"answer":"B"},{"title":"元代郭守敬制定的历法是","options":["A.太初历","B.大衍历","C.授时历","D.十二气历"],"answer":"C"},{"title":"著有《伤寒杂病论》的“医圣”是","options":["A.华佗","B.张仲景","C.王叔和","D.孙思邈"],"answer":"B"},{"title":"四大发明中最早出现的是","options":["A.造纸术","B.印刷术","C.指南针","D.火药"],"answer":"A"},{"title":"唐长安城总设计师是","options":["A.李春","B.宇文恺","C.蒯祥","D.李诫"],"answer":"B"},{"title":"故宫外朝三大殿不包括","options":["A.太和殿","B.中和殿","C.乾清宫","D.保和殿"],"answer":"C"},{"title":"最早修建长城的诸侯国是","options":["A.秦国","B.燕国","C.楚国","D.赵国"],"answer":"C"},{"title":"隋代李春建造的敞肩拱桥是","options":["A.卢沟桥","B.赵州桥","C.灞桥","D.洛阳桥"],"answer":"B"},{"title":"苏州四大名园中建于宋代的是","options":["A.沧浪亭","B.狮子林","C.拙政园","D.留园"],"answer":"A"},{"title":"《诗经》按乐调分为","options":["A.风、雅、颂","B.赋、比、兴","C.歌、谣、曲","D.诗、词、赋"],"answer":"A"},{"title":"与《诗经》并称“风骚”的是","options":["A.《楚辞》","B.汉乐府","C.建安诗歌","D.山水田园诗"],"answer":"A"},{"title":"唐宋八大家中不属于唐代的两位是","options":["A.韩愈、柳宗元","B.欧阳修、王安石","C.苏洵、苏轼","D.曾巩、苏辙"],"answer":"A"},{"title":"元曲四大家不包括","options":["A.关汉卿","B.马致远","C.王实甫","D.郑光祖"],"answer":"C"},{"title":"明代四大奇书不包括","options":["A.《三国演义》","B.《水浒传》","C.《红楼梦》","D.《金瓶梅》"],"answer":"C"},{"title":"楷书四大家中元代书法家是","options":["A.欧阳询","B.颜真卿","C.柳公权","D.赵孟頫"],"answer":"D"},{"title":"京剧四大名旦是梅兰芳、尚小云、程砚秋和","options":["A.李世芳","B.荀慧生","C.张君秋","D.毛世来"],"answer":"B"},{"title":"唐代“画圣”是","options":["A.阎立本","B.吴道子","C.李思训","D.王维"],"answer":"B"},{"title":"八大菜系中以宫廷菜为特色的是","options":["A.川菜","B.鲁菜","C.粤菜","D.淮扬菜"],"answer":"B"},{"title":"嫁娶六礼中男方送聘礼的环节是","options":["A.纳采","B.纳吉","C.纳征","D.亲迎"],"answer":"C"},{"title":"中国三大传统节日是春节、端午节和","options":["A.元宵节","B.中秋节","C.重阳节","D.清明节"],"answer":"B"},{"title":"陆羽所著茶叶专著是","options":["A.《茶录》","B.《茶经》","C.《随园食单》","D.《食珍录》"],"answer":"B"},{"title":"陆上丝绸之路起点长安是今天的","options":["A.洛阳","B.西安","C.开封","D.北京"],"answer":"B"},{"title":"郑和下西洋最远抵达","options":["A.印度半岛","B.斯里兰卡","C.红海和非洲东海岸","D.马六甲海峡"],"answer":"C"}];
+
+let userName = "";
+let current = 0;
+let score = 0;
+
+// 加入比赛
+function join() {
+    userName = document.getElementById("name").value.trim();
+    if(!userName) {alert("请输入昵称"); return;}
+    db.ref("players/"+userName).set({name:userName, score:0});
+    document.getElementById("page1").style.display="none";
+    document.getElementById("page2").style.display="block";
+    render();
+}
+
+// 渲染题目
+function render() {
+    if(current >= questions.length){
+        document.getElementById("title").innerText="答题完成！";
+        document.getElementById("options").innerHTML="";
+        document.getElementById("info").innerText=`最终得分：${score}分`;
+        return;
+    }
+    let q = questions[current];
+    document.getElementById("title").innerText=`第${current+1}/50题`;
+    let ops = q.options.map(o=>`<button onclick="ans('${q.answer}','${o[0]}')">${o}</button>`).join('');
+    document.getElementById("options").innerHTML = ops;
+    document.getElementById("info").innerText = `当前得分：${score}`;
+}
+
+// 答题
+function ans(c,s) {
+    document.querySelectorAll("button").forEach(b=>b.disabled=true);
+    if(c==s) { score+=2; db.ref("players/"+userName).update({score:score}); }
+    setTimeout(()=>{current++;render();},1000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>答题大赛 - 主持人大屏</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js"></script>
+    <style>
+        body{background:#0f172a;color:white;padding:20px;font-family:微软雅黑}
+        .title{text-align:center;font-size:40px;margin-bottom:20px;color:#38bdf8}
+        .count{text-align:center;font-size:24px;margin-bottom:30px}
+        .list{max-width:800px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:15px}
+        .item{background:#1e293b;padding:15px;border-radius:10px;font-size:18px}
+        .rank{background:#0ea5e9;padding:20px;border-radius:10px;margin-top:30px}
+        .rank-title{font-size:28px;text-align:center;margin-bottom:15px}
+        .rank-item{padding:10px;border-bottom:1px solid #333;font-size:20px}
+    </style>
+</head>
+<body>
+    <div class="title">🏆 中国文化答题大赛</div>
+    <div class="count" id="count">参赛人数：0 人</div>
+    
+    <div class="list" id="players"></div>
+    
+    <div class="rank">
+        <div class="rank-title">实时排名</div>
+        <div id="rank"></div>
+    </div>
+
+<script>
+// 实时数据库配置（和选手端一致）
+const firebaseConfig = {apiKey: "AIzaSyDZwxJQ4s8M9lJG6Q9b7G3g04KQ4V8g7s0",authDomain: "quiz-2026-4e661.firebaseapp.com",databaseURL: "https://quiz-2026-4e661-default-rtdb.firebaseio.com",projectId: "quiz-2026-4e661",storageBucket: "quiz-2026-4e661.appspot.com",messagingSenderId: "1056230226001",appId: "1:1056230226001:web:3c3b3c3b3c3b3c3b3c3b3c"};
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+// 实时监听选手数据
+db.ref("players").on("value", (snapshot) => {
+    let data = snapshot.val() || {};
+    let players = Object.values(data);
+    
+    // 更新参赛人数
+    document.getElementById("count").innerText = `参赛人数：${players.length} 人`;
+    
+    // 显示所有选手
+    let html = players.map(p=>`
+        <div class="item">${p.name} <span style="color:#38bdf8">${p.score}分</span></div>
+    `).join('');
+    document.getElementById("players").innerHTML = html;
+    
+    // 实时排名（分数降序）
+    players.sort((a,b)=>b.score-a.score);
+    let rankHtml = players.map((p,i)=>`
+        <div class="rank-item">第${i+1}名：${p.name} → ${p.score}分</div>
+    `).join('');
+    document.getElementById("rank").innerHTML = rankHtml;
+});
+</script>
+</body>
+</html>
